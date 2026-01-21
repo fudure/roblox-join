@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Joining Roblox Server...</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: white;
+        }
+        
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            max-width: 500px;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        h1 {
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+        
+        p {
+            font-size: 16px;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+        
+        .manual-link {
+            margin-top: 30px;
+            padding: 15px 30px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            border-radius: 10px;
+            color: white;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+        
+        .manual-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .error {
+            color: #ffcccc;
+            background: rgba(255, 0, 0, 0.2);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="spinner"></div>
+        <h1>Joining Roblox Server...</h1>
+        <p id="status">Redirecting you to the game...</p>
+        <p id="info"></p>
+        <a href="#" id="manualJoin" class="manual-link" style="display: none;">Click here to join manually</a>
+        <div id="errorMsg" class="error" style="display: none;"></div>
+    </div>
+
+    <script>
+        function getUrlParams() {
+            const params = new URLSearchParams(window.location.search);
+            return {
+                placeId: params.get('placeId'),
+                gameInstanceId: params.get('gameInstanceId'),
+                gameName: params.get('gameName')
+            };
+        }
+
+        function joinServer() {
+            const { placeId, gameInstanceId, gameName } = getUrlParams();
+            
+            if (!placeId || !gameInstanceId) {
+                document.getElementById('spinner').style.display = 'none';
+                document.getElementById('status').textContent = 'Error';
+                document.getElementById('errorMsg').style.display = 'block';
+                document.getElementById('errorMsg').textContent = 'Missing server information. Please use a valid link from the bot.';
+                return;
+            }
+
+            const robloxLink = `roblox://experiences/start?placeId=${placeId}&gameInstanceId=${gameInstanceId}`;
+            
+            if (gameName) {
+                document.getElementById('info').textContent = `Game: ${decodeURIComponent(gameName)}`;
+            }
+
+            // Try to redirect immediately
+            window.location.href = robloxLink;
+            
+            // Show manual button after 2 seconds if redirect didn't work
+            setTimeout(() => {
+                document.getElementById('status').textContent = 'If Roblox didn\'t open automatically:';
+                document.getElementById('manualJoin').style.display = 'inline-block';
+                document.getElementById('manualJoin').href = robloxLink;
+            }, 2000);
+        }
+
+        // Run on page load
+        joinServer();
+    </script>
+</body>
+</html>
